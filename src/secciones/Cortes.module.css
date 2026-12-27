@@ -1,0 +1,171 @@
+.cortes {
+  --d: min(50vw, 88vh);
+  --d: min(50vw, 88svh);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--d) * 0.93);
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 4rem);
+  overflow: clip;
+  padding: clamp(9rem, 27svh, 17rem) 0 clamp(4rem, 7vw, 7rem) var(--margen);
+}
+
+.titulo {
+  max-width: 7em;
+  font-size: min(clamp(3.1rem, 1rem + 5.6vw, 7.25rem), 16vh);
+  line-height: 0.98;
+}
+
+.bajada {
+  margin-top: 1.4rem;
+  color: var(--negro);
+  font-size: clamp(1.1875rem, 1rem + 0.62vw, 1.5rem);
+}
+
+.carta {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+  gap: clamp(1.75rem, 3vw, 2.75rem) clamp(2.5rem, 5vw, 5.5rem);
+  margin-top: clamp(2rem, 3.4vw, 3.25rem);
+}
+
+.grupo {
+  position: relative;
+}
+
+.grupo h3 {
+  margin-bottom: 0.3rem;
+  color: var(--negro);
+  font-family: var(--fuente-sarabun), "Segoe UI", system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.grupo ul {
+  --dura: 480ms;
+  --paso: 110ms;
+}
+
+.grupo a {
+  display: block;
+  padding-block: 0.28rem;
+  font-family: var(--fuente-caslon), Georgia, serif;
+  font-size: clamp(1.8rem, 1.2rem + 1.2vw, 2.65rem);
+  line-height: 1.16;
+  letter-spacing: -0.008em;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+/* Al señalarlo, el pincel lo subraya. */
+.grupo a span span {
+  padding-bottom: 0.1em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill='%23b7230f' fill-rule='evenodd' d='M0 46C2 46 2 20 3 20C8 20 8 12 14 12C22 12 22 22 30 22C39 22 39 18 48 18C57 18 57 26 66 26C74 26 74 24 82 24C88 24 88 36 95 36C98 36 98 44 100 44L100 52C97 52 97 66 94 66C87 66 87 70 80 70C72 70 72 80 63 80C54 80 54 78 44 78C35 78 35 90 26 90C19 90 19 86 12 86C8 86 8 74 3 74C2 74 2 56 0 56ZM64 45c3 -3 8 -2 11 2c-3 3 -8 2 -11 -2zM46 49c6 -2 14 -1 21 1c-6 2 -14 1 -21 -1zM67 53c3 -2 7 -2 10 1c-3 2 -7 2 -10 -1zM73 47c6 -2 13 -1 18 1c-6 2 -13 1 -18 -1zM55 36c5 -3 11 -2 16 2c-5 3 -11 2 -16 -2zM68 58c4 -3 10 -2 14 2c-4 3 -10 2 -14 -2zM50 42c5 -3 12 -2 18 2c-5 3 -12 2 -18 -2zM62 35c4 -2 9 -1 12 1c-4 2 -9 1 -12 -1zM57 60c3 -3 8 -2 12 2c-3 3 -8 2 -12 -2zM79 34c4 -3 10 -2 14 1c-4 2 -10 2 -14 -1zM47 46c6 -2 15 -1 21 1c-6 2 -15 1 -21 -1z'/%3E%3C/svg%3E") 0 100% / 0 0.17em no-repeat;
+  transition: background-size 380ms var(--salida);
+}
+
+.grupo a:focus-visible {
+  outline-offset: 0;
+}
+
+.grupo a:focus-visible span span,
+.grupo a:active span span {
+  background-size: 100% 0.17em;
+}
+
+@media (hover: hover) {
+  .grupo a:hover span span {
+    background-size: 100% 0.17em;
+  }
+}
+
+.media {
+  display: none;
+}
+
+.hueco {
+  width: var(--d);
+}
+
+.consejo {
+  width: 68%;
+  min-height: 8.6rem;
+  margin: 1.5rem 0 0 14%;
+  line-height: 1.42;
+}
+
+.consejo strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--pintura);
+  font-family: var(--fuente-caslon), Georgia, serif;
+  font-size: clamp(2rem, 1.2rem + 1.5vw, 3rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+[data-anim] .consejo {
+  animation: decir 450ms var(--salida);
+}
+
+@keyframes decir {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* Pantallas angostas: cada grupo tiene su ventana, que asoma por el costado. */
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .cortes {
+    display: block;
+    padding: clamp(8.5rem, 24svh, 13rem) 0 2.5rem;
+  }
+
+  .titulo,
+  .bajada {
+    margin-inline: var(--margen);
+  }
+
+  .titulo {
+    font-size: min(16vw, 7.5rem);
+  }
+
+  .hueco {
+    display: none;
+  }
+
+  .carta {
+    display: block;
+    margin-top: 1.75rem;
+  }
+
+  .grupo {
+    display: grid;
+    align-content: center;
+    min-height: min(88vw, 34rem);
+    padding: 1.5rem var(--margen);
+  }
+
+  .grupo a {
+    padding-block: 0.42rem;
+    font-size: clamp(2.15rem, 1.2rem + 4vw, 3.4rem);
+  }
+
+  .grupo h3,
+  .grupo ul {
+    position: relative;
+  }
+
+  .media {
+    --d: min(80vw, 31rem);
+    display: block;
+    position: absolute;
+    top: calc(50% - var(--d) / 2);
+    left: 64%;
+    width: var(--d);
+  }
+}

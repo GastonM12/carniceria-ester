@@ -1,0 +1,376 @@
+:root {
+  --carbon: #14110f;
+  --tinta: #211a16;
+  --cal: #f3ede3;
+  --cal-sombra: #e4dacb;
+  --brasa: #bc2d18;
+  --brasa-honda: #97200f;
+  --blanco: #fffdf9;
+  /* El rojo de la marca, encendido: para letras chicas sobre lo oscuro. */
+  /* La pared lisa, el mismo rojo como pintura de pared, y el negro para el texto chico. */
+  --pared: #fff5e6;
+  --pintura: #b7230f;
+  --negro: #33251c;
+
+  --t-texto: clamp(1.125rem, 1.05rem + 0.32vw, 1.3125rem);
+  --t-titulo: clamp(3.1rem, 1.5rem + 6.2vw, 7.75rem);
+
+  --margen: clamp(1.25rem, 4.6vw, 5.5rem);
+  --salida: cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  /* En el celular la pantalla crece cuando se esconde la barra del navegador: con la barra y sin la barra. */
+  --alto: 100vh;
+  --alto-max: 100vh;
+
+  /* Las escenas ocupan la pantalla entera, y nunca menos que esto. */
+  --minimo: 32rem;
+  --escena: max(var(--alto), var(--minimo));
+  --escena-max: max(var(--alto-max), var(--minimo));
+}
+
+/* El celular acostado */
+@media (max-height: 519px) and (min-aspect-ratio: 1/1) {
+  :root {
+    --minimo: 21rem;
+  }
+}
+
+@supports (height: 100svh) {
+  :root {
+    --alto: 100svh;
+    --alto-max: 100lvh;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--carbon);
+}
+
+html[data-anim] {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip;
+  background: var(--carbon);
+  color: var(--cal);
+  font-family: var(--fuente-sarabun), "Segoe UI", system-ui, sans-serif;
+  font-size: var(--t-texto);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Teléfonos de hace unos años, que todavía no conocen "clip". */
+@supports not (overflow: clip) {
+  body {
+    overflow-x: hidden;
+  }
+
+  [data-recorta] {
+    overflow: hidden;
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-caslon), Georgia, serif;
+  font-weight: 500;
+  line-height: 0.97;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--t-titulo);
+  line-height: 1.03;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul,
+dl {
+  padding: 0;
+  list-style: none;
+}
+
+dd {
+  margin: 0;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--brasa);
+  color: var(--blanco);
+}
+
+/* El botón termina en un corte en diagonal. */
+.boton {
+  --sesgo: 0.9rem;
+  --fondo: var(--brasa);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.75rem;
+  padding: 0.6rem calc(1.75rem + var(--sesgo)) 0.6rem 1.75rem;
+  color: var(--blanco);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.boton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fondo);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--sesgo)) 100%, 0 100%);
+  transition:
+    clip-path 350ms var(--salida),
+    background-color 200ms;
+}
+
+.boton:active::before {
+  background: var(--brasa-honda);
+}
+
+.boton.claro {
+  --fondo: var(--cal);
+  color: var(--brasa-honda);
+}
+
+.boton.claro:active::before {
+  background: var(--cal-sombra);
+}
+
+@media (hover: hover) {
+  .boton:hover::before {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--sesgo) * 2) 100%, 0 100%);
+  }
+}
+
+.enlace {
+  display: inline-block;
+  padding-block: 0.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.32em;
+  transition: text-underline-offset 250ms var(--salida);
+}
+
+@media (hover: hover) {
+  .enlace:hover {
+    text-underline-offset: 0.18em;
+  }
+}
+
+.saltar {
+  position: fixed;
+  left: 1rem;
+  top: -6rem;
+  z-index: 30;
+  padding: 0.8rem 1.2rem;
+  background: var(--cal);
+  color: var(--tinta);
+}
+
+.saltar:focus {
+  top: 1rem;
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding: 0.4rem var(--margen);
+  background: #0b0908;
+  color: rgb(243 237 227 / 0.8);
+  font-size: 1.0625rem;
+}
+
+.pie .enlace {
+  font-weight: 400;
+}
+
+/*
+ * Letra pintada en la pared. El relieve de los ladrillos le pasa por encima (ver Muro.module.css).
+ * Mientras no se ve la tapa un pedazo de pared lisa. Cuando aparece en pantalla la tapa se corre, con el borde
+ * de las cerdas del pincel, y la va descubriendo. Solo se mueve la tapa: no hay que volver a dibujar nada.
+ */
+.pintado {
+  color: var(--pintura);
+}
+
+.pincelada {
+  display: inline-block;
+  margin: -0.22em -0.1em -0.3em;
+  padding: 0.22em 0.1em 0.3em;
+}
+
+[data-anim] [data-pinta] .pincelada {
+  position: relative;
+  contain: paint;
+}
+
+[data-anim] [data-pinta] .pincelada::after {
+  content: "";
+  position: absolute;
+  inset: 0.2em 0 0 -35%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 100' preserveAspectRatio='none'%3E%3Cpath fill='%23fff5e6' d='M100 0L7 0L7.2 1.5L7 2.9L10.3 2.9L10.5 4.4L10.3 5.9L7.8 5.9L8 7.4L7.8 8.8L6.2 8.8L6.5 10.3L6.3 11.8L5.6 11.8L5.8 13.2L5.6 14.7L9.1 14.7L9.4 16.2L9.2 17.6L6.6 17.6L6.9 19.1L6.7 20.6L11.4 20.6L11.6 22.1L11.4 23.5L4.4 23.5L4.6 25L4.4 26.5L7.3 26.5L7.6 27.9L7.4 29.4L8.6 29.4L8.8 30.9L8.6 32.4L6.9 32.4L7.2 33.8L7 35.3L9.1 35.3L9.4 36.8L9.2 38.2L9.6 38.2L9.9 39.7L9.7 41.2L7.6 41.2L7.9 42.6L7.7 44.1L6.8 44.1L7.1 45.6L6.9 47.1L7.1 47.1L7.3 48.5L7.1 50L7.2 50L7.4 51.5L7.2 52.9L8.6 52.9L8.8 54.4L8.6 55.9L6.9 55.9L7.2 57.4L7 58.8L10.7 58.8L11 60.3L10.8 61.8L10 61.8L10.2 63.2L10 64.7L10 64.7L10.2 66.2L10 67.6L9.5 67.6L9.7 69.1L9.5 70.6L9.3 70.6L9.5 72.1L9.3 73.5L9.4 73.5L9.7 75L9.5 76.5L8.5 76.5L8.8 77.9L8.6 79.4L8.7 79.4L8.9 80.9L8.7 82.4L8 82.4L8.2 83.8L8 85.3L9.7 85.3L10 86.8L9.8 88.2L6 88.2L6.3 89.7L6.1 91.2L6 91.2L6.3 92.6L6.1 94.1L6.9 94.1L7.2 95.6L7 97.1L8.4 97.1L8.6 98.5L8.4 100L100 100ZM2.6 93.1l4.9 0.2l-1.0 0.5l-3.4 -0.2zM4.4 22.9l5.2 0.4l-1.0 1.0l-3.6 -0.3zM2 59.5l4.3 0.4l-0.9 1.0l-3.0 -0.3zM2.6 31.9l3.1 0.4l-0.6 1.0l-2.2 -0.3zM3.5 4.0l5.8 0.2l-1.2 0.5l-4.1 -0.2zM3.3 58.8l5.4 0.3l-1.1 0.9l-3.8 -0.3zM1.8 27.2l5.8 0.4l-1.2 1.0l-4.1 -0.3zM0 15.6l2.4 0.2l-0.5 0.5l-1.7 -0.2zM0.2 45.0l5.5 0.4l-1.1 0.9l-3.8 -0.3z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+[data-anim] [data-pinta][data-visto] .pincelada::after {
+  --cuando: calc(var(--i, 0) * var(--paso, 420ms));
+  animation:
+    pincelada var(--dura, 850ms) cubic-bezier(0.5, 0.05, 0.4, 1) var(--cuando) both,
+    pintada 1ms calc(var(--cuando) + var(--dura, 850ms)) forwards;
+}
+
+@keyframes pincelada {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* La tapa que ya se corrió no ocupa más lugar. */
+@keyframes pintada {
+  to {
+    visibility: hidden;
+  }
+}
+
+/*
+ * De una página a la otra se pasa con un corte: la nueva aparece por un tajo en diagonal que se abre.
+ * Donde el navegador no sabe hacerlo, cambia como siempre.
+ */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: tajo 780ms cubic-bezier(0.72, 0, 0.16, 1) both;
+  mix-blend-mode: normal;
+}
+
+/*
+ * El plato elegido viaja de una página a la otra (ver lib/paso.ts). Se ve el que sale hasta casi llegar,
+ * así no importa si la foto de la otra página todavía se está cargando.
+ */
+[data-viaja],
+html[data-trae] [data-ventana] {
+  view-transition-name: plato;
+}
+
+::view-transition-group(plato) {
+  animation-duration: 780ms;
+  animation-timing-function: cubic-bezier(0.72, 0, 0.16, 1);
+}
+
+::view-transition-new(plato) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(plato) {
+  z-index: 1;
+  animation: llega 780ms linear both;
+  mix-blend-mode: normal;
+}
+
+@keyframes llega {
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+html:not([data-anim])::view-transition-group(*),
+html:not([data-anim])::view-transition-old(*),
+html:not([data-anim])::view-transition-new(*) {
+  animation: none;
+}
+
+html:not([data-anim])::view-transition-old(*) {
+  display: none;
+}
+
+@keyframes tajo {
+  from {
+    clip-path: polygon(0 66%, 100% 34%, 100% 34%, 0 66%);
+  }
+  18% {
+    clip-path: polygon(0 65%, 100% 33%, 100% 35%, 0 67%);
+  }
+  to {
+    clip-path: polygon(0 -34%, 100% -66%, 100% 134%, 0 166%);
+  }
+}
+
+/* Los textos suben apenas mientras entran en pantalla. Donde no se puede, ya están en su lugar. */
+@supports (animation-timeline: view()) {
+  [data-anim] .sube {
+    animation: sube linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(2.25rem);
+  }
+}

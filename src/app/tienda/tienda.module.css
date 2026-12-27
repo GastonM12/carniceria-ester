@@ -1,0 +1,14 @@
+.ventana {
+  flex: none;
+  align-self: center;
+  width: min(44vw, 62vh);
+  margin: -7vh -2.5vw -4vh 0;
+}
+
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .ventana {
+    align-self: end;
+    width: min(74vw, 32vh);
+    margin: 0 -7vw 0 0;
+  }
+}

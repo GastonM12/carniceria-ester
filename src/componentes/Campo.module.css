@@ -1,0 +1,134 @@
+/*
+ * De acá salen todas las medidas: dónde va la foto, a qué altura queda el horizonte y dónde está el sol.
+ * campo/escena.ts las lee de la pantalla para pintar encima.
+ */
+.campo {
+  --h: var(--escena);
+  --hz: calc(var(--h) * 0.665);
+  --foto-w: max(106vw, calc(var(--h) * 1.47));
+  --foto-x: clamp(calc(100vw - var(--foto-w)), calc(60vw - var(--foto-w) * 0.602), 0px);
+  --en-foto: 0.515;
+  --foto-y: calc(var(--hz) - var(--foto-w) / 1.5 * var(--en-foto));
+  /* De tarde el sol es el logo, en la esquina de la izquierda. */
+  --sol-r: calc(var(--h) * 0.312);
+  --hueco: calc(var(--h) * 0.036);
+  --sol-x: calc(var(--sol-r) + var(--hueco));
+  --sol-y: calc(var(--sol-r) + var(--hueco));
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: clip;
+  /* Más arriba de la foto sigue el mismo cielo. Donde la foto empieza a aparecer, el fondo se aclara justo en esa medida. */
+  background:
+    linear-gradient(rgb(255 255 255 / 0) var(--foto-y), #fff calc(var(--foto-y) + var(--foto-w) * 0.06)),
+    linear-gradient(90deg, #efe7df, #e6e1d9 50%, #d3cec4) var(--foto-x) 0 / var(--foto-w) 100%;
+}
+
+.foto {
+  position: absolute;
+  left: var(--foto-x);
+  top: var(--foto-y);
+  width: var(--foto-w);
+  max-width: none;
+  height: calc(var(--foto-w) / 1.5);
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(transparent, #000 9%);
+  /* Mientras la foto no llega: el cielo claro y la tierra oscura, para que los textos ya se lean. */
+  background: linear-gradient(#fff calc(var(--en-foto) * 100%), #3b2d20 calc(var(--en-foto) * 100% + 1.5%), #1f1711);
+}
+
+/* El sol no pasa del horizonte: más abajo está la tierra. */
+.cielo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--hz) + 1vh);
+  overflow: clip;
+}
+
+.sol {
+  position: absolute;
+  left: calc(var(--sol-x) - var(--sol-r));
+  top: calc(var(--sol-y) - var(--sol-r));
+  width: calc(var(--sol-r) * 2);
+  height: calc(var(--sol-r) * 2);
+  fill: #cc311a;
+}
+
+/* Al entrar a la página amanece, y el logo sale como un sol. Espera a que esté la foto, pero no más de lo que dice acá. */
+[data-anim] .campo[data-hora="tarde"] .sol {
+  animation: salir 2.3s cubic-bezier(0.22, 0.61, 0.2, 1) 2.6s both;
+}
+
+[data-anim] .campo[data-hora="tarde"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #8c787d,
+    #ac8b85 calc(var(--hz) * 0.15),
+    #dfab9c calc(var(--hz) * 0.3),
+    #ffbb9e calc(var(--hz) * 0.53),
+    #ffcca3 calc(var(--hz) * 0.75),
+    #ffe3b0 var(--hz),
+    #ffc8a0 var(--hz)
+  );
+  animation: aclarar 1.6s 2.6s both;
+}
+
+@keyframes aclarar {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes salir {
+  from {
+    transform: translate3d(7vw, calc(var(--hz) + 1.4vh - var(--sol-y) + var(--sol-r)), 0);
+  }
+}
+
+/* El pasto se oscurece hacia abajo: ahí van los textos. */
+.campo::after {
+  content: "";
+  position: absolute;
+  inset: 62% 0 0;
+  background: linear-gradient(rgb(20 17 15 / 0), rgb(20 17 15 / 0.78));
+}
+
+/* El sol se pone en la otra punta, atrás de la vaca de la derecha. */
+.campo[data-hora="ocaso"] {
+  --foto-w: calc(max(106vw, var(--h) * 1.47) * 1.28);
+  --foto-x: calc(86vw - var(--foto-w) * 0.884);
+  --sol-x: 87vw;
+  --sol-y: calc(var(--hz) - var(--h) * 0.115);
+  --sol-r: calc(var(--h) * 0.205);
+  background:
+    radial-gradient(circle at var(--sol-x) var(--sol-y), rgb(255 142 84 / 0.8) var(--sol-r), rgb(255 160 104 / 0) calc(var(--sol-r) * 3.6)),
+    linear-gradient(#93787c, #e0a08c 34%, #ffd094 var(--hz), #d9a889 var(--hz));
+}
+
+.campo[data-hora="ocaso"] .sol {
+  fill: #ff4c20;
+}
+
+.medida {
+  visibility: hidden;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .campo {
+    --hz: calc(var(--h) * 0.6);
+    --foto-w: calc(var(--escena-max) * 1.5);
+    --foto-x: calc(60vw - var(--foto-w) * 0.602);
+    --sol-r: min(38vw, calc(var(--h) * 0.2));
+    --hueco: 3.6vw;
+  }
+
+  .campo[data-hora="ocaso"] {
+    --foto-w: calc(var(--escena-max) * 1.65);
+    --foto-x: calc(70vw - var(--foto-w) * 0.884);
+    --sol-x: 72vw;
+    --sol-y: calc(var(--hz) - 13vw);
+    --sol-r: 30vw;
+  }
+}

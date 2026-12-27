@@ -1,0 +1,55 @@
+.mesa {
+  position: relative;
+  padding: clamp(4rem, 8vw, 8.5rem) var(--margen) clamp(4rem, 9vw, 9rem);
+}
+
+.titulo {
+  font-size: min(16.4vw, 34vh);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.servicios {
+  --dura: 1000ms;
+  --paso: 260ms;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem clamp(2rem, 4.6vw, 5rem);
+  margin-top: clamp(2.5rem, 4.4vw, 4.5rem);
+}
+
+.servicios li > div {
+  display: block;
+}
+
+.servicios h3 {
+  font-size: clamp(2.1rem, 1.3rem + 1.7vw, 3.25rem);
+  line-height: 1.02;
+}
+
+.servicios p {
+  max-width: 24rem;
+  margin-top: 0.8rem;
+  color: var(--negro);
+  font-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem);
+  line-height: 1.42;
+}
+
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .mesa {
+    padding-block: 3.5rem 5rem;
+  }
+
+  .titulo {
+    font-size: min(21vw, 13vh);
+  }
+
+  .servicios {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  .servicios p {
+    max-width: 32rem;
+  }
+}

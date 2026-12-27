@@ -1,0 +1,86 @@
+.encabezado {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  color: var(--tinta);
+}
+
+.logo {
+  position: fixed;
+  left: calc(var(--margen) - 0.3rem);
+  top: clamp(0.75rem, 1.5vw, 1.4rem);
+  width: clamp(4rem, 5.4vw, 5.25rem);
+  border-radius: 50%;
+  transition: transform 450ms var(--salida);
+}
+
+.logo[data-escondido]:not(:focus-visible) {
+  transform: translateY(-8rem);
+}
+
+.logo:focus-visible {
+  outline-color: var(--brasa);
+}
+
+.enlaces {
+  position: absolute;
+  right: var(--margen);
+  top: clamp(1.1rem, 2.1vw, 2rem);
+  display: flex;
+  gap: clamp(1.5rem, 2.6vw, 2.75rem);
+}
+
+.enlaces a {
+  padding-block: 0.6rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.4rem) / 0 2px no-repeat;
+  transition: background-size 350ms var(--salida);
+}
+
+@media (hover: hover) {
+  .enlaces a:hover {
+    background-size: 100% 2px;
+  }
+}
+
+.comprar {
+  position: fixed;
+  right: var(--margen);
+  top: clamp(1rem, 1.9vw, 1.75rem);
+  min-height: 3.1rem;
+  padding: 0.45rem calc(1.2rem + var(--sesgo)) 0.45rem 1.2rem;
+  font-size: 1.125rem;
+  transition:
+    transform 450ms var(--salida),
+    visibility 0s;
+}
+
+.comprar[data-sobra] {
+  visibility: hidden;
+  transform: translateY(-6.5rem);
+  transition:
+    transform 300ms ease-in,
+    visibility 0s 300ms;
+}
+
+/* Con poco ancho, los enlaces quedarían encima del sol. */
+@media (max-width: 1099px) {
+  .enlaces {
+    display: none;
+  }
+}
+
+/* En el celular el botón va abajo, cerca del pulgar, y así no tapa los títulos. */
+@media (max-width: 767px) {
+  .comprar {
+    top: auto;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    min-height: 3.5rem;
+    font-size: 1.1875rem;
+  }
+
+  .comprar[data-sobra] {
+    transform: translateY(6.5rem);
+  }
+}

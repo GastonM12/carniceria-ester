@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "carniceria-ester", "runtimeExecutable": "npm", "runtimeArgs": ["run", "ver", "--", "--port", "3217"], "port": 3217 },
+    { "name": "carniceria-ester-editar", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--port", "3218"], "port": 3218 }
+  ]
+}

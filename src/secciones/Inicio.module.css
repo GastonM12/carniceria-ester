@@ -1,0 +1,318 @@
+.inicio {
+  position: relative;
+  background: var(--carbon);
+  color: var(--cal);
+}
+
+.escenario {
+  position: relative;
+}
+
+.hoja {
+  position: relative;
+  height: var(--escena);
+}
+
+.lienzo,
+.llegada,
+.fuego {
+  display: none;
+}
+
+/* Si el aparato pide las páginas quietas, acá se la puede ver en movimiento. */
+.invita {
+  position: absolute;
+  right: var(--margen);
+  top: clamp(4.6rem, 6.4vw, 6.4rem);
+  color: var(--tinta);
+}
+
+:global(html[data-anim]) .invita,
+:global(html:not([data-lista])) .invita {
+  display: none;
+}
+
+.portada {
+  position: absolute;
+  inset: auto var(--margen) clamp(1.25rem, 4.6svh, 2.75rem);
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem 3rem;
+}
+
+.portada h1 {
+  flex: none;
+  font-size: min(6.2vw, 11.6vh);
+  text-shadow: 0 2px 24px rgb(20 17 15 / 0.45);
+}
+
+.portada h1 span {
+  display: block;
+}
+
+.portada p,
+.relato {
+  font-size: clamp(1.1875rem, 1rem + 0.62vw, 1.5rem);
+  line-height: 1.38;
+  text-shadow: 0 1px 14px rgb(20 17 15 / 0.7);
+}
+
+.portada p {
+  max-width: 29rem;
+  margin-bottom: 1.25rem;
+}
+
+/* ---------- Quiénes somos ---------- */
+
+.titulo {
+  position: absolute;
+  left: var(--margen);
+  top: 15vh;
+  color: var(--tinta);
+  font-family: var(--fuente-caslon), Georgia, serif;
+  font-size: min(11.2vw, 19.5vh);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.016em;
+  white-space: nowrap;
+}
+
+.renglon {
+  display: block;
+}
+
+/* El mismo título en claro, recortado con la forma del sol: se ve solo donde lo pisa. */
+.capa {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(calc(var(--escena) * 0.205) at 87vw calc(var(--escena) * 0.55));
+}
+
+.capa .titulo {
+  color: var(--blanco);
+}
+
+.relato {
+  position: absolute;
+  left: var(--margen);
+  bottom: clamp(1.5rem, 5.5svh, 3.25rem);
+  max-width: 36rem;
+  margin-right: var(--margen);
+}
+
+/* Cuanto más ancha es la pantalla, más arriba quedan las vacas: el título les deja lugar. */
+@media (min-aspect-ratio: 3/2) {
+  .titulo {
+    top: 13vh;
+    font-size: min(11.2vw, 18.6vh);
+  }
+}
+
+@media (min-aspect-ratio: 17/10) {
+  .titulo {
+    top: 10.5vh;
+    font-size: 16.6vh;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .invita {
+    top: calc(var(--escena) * 0.4);
+  }
+
+  .portada {
+    display: block;
+  }
+
+  .portada h1 {
+    margin-bottom: 0.7rem;
+    font-size: min(10.2vw, 6.4vh);
+  }
+
+  .portada p {
+    max-width: 34rem;
+    margin-bottom: 1rem;
+  }
+
+  .titulo {
+    top: 12.5vh;
+    font-size: min(17vw, 9.6vh);
+  }
+
+  .capa {
+    clip-path: circle(30vw at 72vw calc(var(--escena) * 0.6 - 13vw));
+  }
+}
+
+@media (max-width: 479px) {
+  .portada :global(.boton) {
+    width: 100%;
+  }
+}
+
+/* Con el celular acostado hay poco alto: queda el título y el botón. */
+@media (max-height: 519px) and (min-aspect-ratio: 1/1) {
+  .portada {
+    align-items: center;
+  }
+
+  .portada p {
+    display: none;
+  }
+}
+
+/* En el celular el botón de comprar va abajo: el texto le deja lugar. */
+@media (max-width: 767px) {
+  .relato {
+    bottom: 5.75rem;
+  }
+}
+
+/* Adonde lleva "Quiénes somos". */
+.marca {
+  position: absolute;
+  top: var(--escena);
+}
+
+/* Mientras esto está en la pantalla, el logo grande hace de sol y el chico del encabezado no hace falta. */
+.tarde {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 90vh;
+}
+
+/* ---------- En movimiento: las dos hojas son una sola escena, quieta en la pantalla mientras se baja ---------- */
+
+@media (min-height: 520px) {
+  [data-anim] .inicio {
+    z-index: 2;
+    height: calc(var(--escena-max) + 330vh);
+    height: calc(var(--escena-max) + 330svh);
+    /* "¿Qué cocinás hoy?" espera abajo de esta escena y aparece cuando se abre. */
+    margin-bottom: calc(var(--escena-max) * -1);
+    background: none;
+    pointer-events: none;
+  }
+
+  [data-anim] .escenario {
+    position: sticky;
+    top: 0;
+    height: var(--escena-max);
+    overflow: clip;
+  }
+
+  [data-anim] .hoja {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    pointer-events: none;
+  }
+
+  [data-anim] .segunda [data-campo] {
+    display: none;
+  }
+
+  [data-anim] .relato,
+  [data-anim] .fuego {
+    opacity: 0;
+  }
+
+  /* Cada renglón es una ranura: las palabras esperan abajo y suben de a una. */
+  [data-anim] .renglon {
+    margin-block: -0.14em -0.24em;
+    padding-block: 0.14em 0.24em;
+    overflow: clip;
+  }
+
+  [data-anim] .palabra,
+  [data-anim] .palabra > span {
+    display: inline-block;
+    white-space: pre;
+  }
+
+  [data-anim] .palabra > span {
+    transform: translate3d(0, calc((1 - clamp(0, var(--entra, 0) * 2.2 - var(--i) * 0.4, 1)) * 135%), 0);
+  }
+
+  [data-anim] .portada h1 > span {
+    margin-block: -0.14em -0.24em;
+    padding-block: 0.14em 0.24em;
+    overflow: clip;
+  }
+
+  [data-anim] .portada h1 > span > span {
+    animation: subir 1100ms var(--salida) 250ms both;
+  }
+
+  [data-anim] .portada h1 > span + span > span {
+    animation-delay: 400ms;
+  }
+
+  [data-anim] .portada,
+  [data-anim] .relato {
+    margin-bottom: calc(var(--alto-max) - var(--alto));
+  }
+
+  /* Mientras está cerrada, un toque no puede caer en las fotos de abajo, que todavía no se ven. */
+  [data-anim] .inicio:not([data-abre]) .escenario,
+  [data-anim] .portada {
+    pointer-events: auto;
+  }
+
+  [data-anim] .llegada,
+  [data-anim] .fuego,
+  [data-anim] .lienzo {
+    display: block;
+  }
+
+  [data-anim] .fuego {
+    color: var(--cal);
+    font-size: min(8.6vw, 15.4vh);
+  }
+
+  .lienzo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 400ms;
+  }
+
+  .escenario[data-viva] .lienzo {
+    opacity: 1;
+  }
+
+  /* Con el lienzo andando, la foto de abajo no se ve: se apaga para no gastar de más. */
+  .escenario[data-viva] [data-campo] {
+    visibility: hidden;
+    transition: visibility 0s 500ms;
+  }
+
+  .inicio[data-abierta] .escenario {
+    visibility: hidden;
+  }
+
+  [data-anim] .tarde {
+    height: calc(100% - var(--escena-max) * 1.04);
+  }
+
+  [data-anim] .marca {
+    top: 128vh;
+    top: 128svh;
+  }
+}
+
+@media (min-height: 520px) and (max-aspect-ratio: 1/1) {
+  [data-anim] .fuego {
+    font-size: min(12.2vw, 8vh);
+  }
+}
+
+@keyframes subir {
+  from {
+    transform: translate3d(0, 135%, 0);
+  }
+}

@@ -1,0 +1,224 @@
+/* Cuánto avanzó el día y cuánta luz entró. No se heredan: cambian en cada cuadro y le importan a una sola pieza. */
+@property --dia {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.5;
+}
+
+@property --luz {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+/* Las capas: 0 la pared lisa y lo pintado, 1 el relieve, 2 los huecos con comida, 3 la luz. */
+.muro {
+  position: relative;
+  isolation: isolate;
+  background: var(--pared);
+  color: var(--negro);
+}
+
+/* ---------- El relieve: la foto de los ladrillos en negativo dice dónde hay sombra, y cuánta ---------- */
+
+.relieve {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.relieve > div {
+  position: absolute;
+  left: 50%;
+  width: max(100%, 50rem);
+  transform: translateX(-50%);
+}
+
+/* La foto va última: si no llega a bajar no se pinta nada y queda la pared lisa. Al revés, quedaría toda negra. */
+.relieve i {
+  display: block;
+  aspect-ratio: 1.579;
+  background: #0f0000;
+  mask-image: var(--junta), var(--chica);
+  mask-size: 100% 100%;
+  mask-mode: alpha, luminance;
+  mask-composite: intersect;
+}
+
+@media (min-width: 1500px) {
+  .relieve i {
+    mask-image: var(--junta), var(--grande);
+  }
+}
+
+/* La foto se pide recién cuando la pared está cerca. Lo avisa el código: sin código, se pide enseguida. */
+@media (scripting: enabled) {
+  .muro:not([data-cerca]) .relieve i {
+    background: none;
+    mask-image: none;
+  }
+}
+
+/* Una sí y una no van giradas, y en la junta de los ladrillos una se apaga mientras entra la otra: así no se nota que se repite. */
+.relieve i {
+  --junta: linear-gradient(transparent, #000 2.84% 97.16%, transparent);
+}
+
+.relieve i:first-child {
+  --junta: linear-gradient(#000 97.16%, transparent);
+}
+
+.relieve i + i {
+  margin-top: -1.8%;
+}
+
+.relieve i:nth-child(even) {
+  transform: rotate(180deg);
+}
+
+/* Los navegadores que no saben leer la foto en negativo la llevan entera, multiplicada. Se ve igual y cuesta más. */
+@supports not (mask-mode: luminance) {
+  .relieve {
+    mix-blend-mode: multiply;
+  }
+
+  .relieve i {
+    background: var(--entera) 0 0 / 100% 100%;
+    mask-image: var(--junta);
+  }
+}
+
+/* ---------- La luz: una hoja que acompaña a la pantalla y oscurece lo que tiene abajo, letras incluidas ---------- */
+
+.luz {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.aire {
+  position: sticky;
+  top: 0;
+  height: min(100%, var(--escena-max));
+  overflow: hidden;
+}
+
+.hojas {
+  --w: min(66vw, 74rem);
+  position: absolute;
+  inset: 0;
+}
+
+/* A la mañana el sol está bajo y la sombra entra larga desde el costado; después se corre y baja. */
+[data-anim] .hojas {
+  will-change: transform;
+  transform: translate3d(calc((0.5 - var(--dia, 0.5)) * 26vw), calc((var(--dia, 0.5) - 0.5) * 24vh), 0);
+}
+
+/* Las sombras ya vienen desenfocadas en la imagen: desenfocarlas acá trababa la página. */
+.rama {
+  position: absolute;
+  right: calc(-2% - var(--w) * 0.4);
+  top: calc(-3% - var(--w) * 0.26);
+  width: calc(var(--w) * 1.4);
+  max-width: none;
+  height: calc(var(--w) * 0.96);
+  opacity: 0.286;
+  transform-origin: 71.4% 27.1%;
+}
+
+.rama:nth-child(2) {
+  opacity: 0.171;
+}
+
+[data-anim] .muro[data-cerca] .rama {
+  animation: brisa 7s ease-in-out infinite alternate;
+}
+
+[data-anim] .muro[data-cerca] .rama:nth-child(2) {
+  animation-duration: 9.5s;
+  animation-delay: -4s;
+}
+
+@keyframes brisa {
+  from {
+    transform: rotate(-1.4deg) translate3d(0, 0, 0);
+  }
+  38% {
+    transform: rotate(0.6deg) translate3d(-0.43%, 0.22%, 0);
+  }
+  60% {
+    transform: rotate(-0.2deg) translate3d(-0.14%, 0.36%, 0);
+  }
+  to {
+    transform: rotate(2.1deg) translate3d(-0.86%, 0.65%, 0);
+  }
+}
+
+/* La noche se va corriendo hacia la derecha, con un borde naranja: la primera luz. */
+.noche {
+  display: none;
+}
+
+[data-anim] .noche:not([hidden]) {
+  display: block;
+  position: absolute;
+  top: -60%;
+  left: -103%;
+  width: 363%;
+  max-width: none;
+  height: 220%;
+  transform-origin: 54.5% 50%;
+  transform: rotate(-14deg) translate3d(calc(-7.27% + var(--luz, 1) * 67.27%), 0, 0);
+  will-change: transform;
+}
+
+/* Atados a la bajada: los mueve el navegador en la placa, sin pasar por el código. */
+@supports (animation-timeline: view()) {
+  [data-anim] .muro {
+    view-timeline: --bajada-pared;
+  }
+
+  [data-anim] .hojas {
+    animation: dia linear both;
+    animation-timeline: --bajada-pared;
+  }
+
+  [data-anim] .noche:not([hidden]) {
+    animation: amanecer linear both;
+    animation-timeline: --bajada-pared;
+    animation-range: cover 2vh cover 92vh;
+  }
+}
+
+@keyframes dia {
+  from {
+    transform: translate3d(13vw, -12vh, 0);
+  }
+  to {
+    transform: translate3d(-13vw, 12vh, 0);
+  }
+}
+
+@keyframes amanecer {
+  from {
+    transform: rotate(-14deg) translate3d(-7.27%, 0, 0);
+  }
+  to {
+    transform: rotate(-14deg) translate3d(60%, 0, 0);
+  }
+}
+
+@media (max-aspect-ratio: 1/1), (max-width: 767px) {
+  .hojas {
+    --w: 150vw;
+  }
+
+  .rama {
+    right: calc(-30% - var(--w) * 0.4);
+  }
+}
