@@ -3,8 +3,8 @@
 import type { MouseEvent } from "react";
 import { elegirMovimiento, useMovimiento } from "@/lib/movimiento";
 
-/** Para el que prefiere la página quieta (o la quiere en movimiento y su aparato la frena). */
-export function BotonMovimiento({ className = "" }: { className?: string }) {
+/** Quita las animaciones, o las vuelve a poner. */
+export function BotonMovimiento({ className = "enlace" }: { className?: string }) {
   const movimiento = useMovimiento();
 
   const cambiar = ({ currentTarget: boton }: MouseEvent<HTMLButtonElement>) => {
@@ -17,8 +17,8 @@ export function BotonMovimiento({ className = "" }: { className?: string }) {
   };
 
   return (
-    <button type="button" className={`enlace ${className}`} onClick={cambiar}>
-      {movimiento ? "Dejar la página quieta" : "Poner la página en movimiento"}
+    <button type="button" className={className} onClick={cambiar}>
+      {movimiento ? "Quitar animaciones" : "Poner animaciones"}
     </button>
   );
 }

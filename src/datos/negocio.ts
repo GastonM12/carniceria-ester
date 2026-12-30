@@ -36,10 +36,10 @@ export const NEGOCIO: Negocio = {
   provincia: "Santa Fe",
   codigoPais: "AR",
   historia: null,
-  direccion: null,
-  whatsapp: null,
-  telefono: null,
-  instagram: null,
+  direccion: "Moreno 416",
+  whatsapp: "5493409668735",
+  telefono: "3409 66-8735",
+  instagram: "carniceriaester",
   facebook: null,
   turnoManana: null,
   turnoTarde: null,
@@ -62,6 +62,12 @@ export const enlaceMapa = () => {
   const partes = [NEGOCIO.nombre, NEGOCIO.direccion, NEGOCIO.localidad, NEGOCIO.provincia];
   const consulta = encodeURIComponent(partes.filter(Boolean).join(", "));
   return `https://www.google.com/maps/search/?api=1&query=${consulta}`;
+};
+
+/** Para llamar desde cualquier lado hace falta el número completo, con el código de país. */
+export const enlaceTelefono = () => {
+  const { telefono, whatsapp } = NEGOCIO;
+  return telefono && `tel:${whatsapp ? `+${whatsapp}` : telefono.replace(/[^\d+]/g, "")}`;
 };
 
 export const SALUDO = "Hola Carnicería Ester, quiero hacer un pedido.";

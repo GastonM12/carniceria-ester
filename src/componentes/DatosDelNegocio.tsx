@@ -27,7 +27,7 @@ export function DatosDelNegocio() {
     },
     areaServed: PUEBLOS.map((name) => ({ "@type": "City", name })),
     paymentAccepted: MEDIOS_DE_PAGO.join(", "),
-    ...(NEGOCIO.telefono && { telephone: NEGOCIO.telefono }),
+    ...(NEGOCIO.telefono && { telephone: NEGOCIO.whatsapp ? `+${NEGOCIO.whatsapp}` : NEGOCIO.telefono }),
     ...(redes.length > 0 && { sameAs: redes }),
     ...(turnos.length > 0 && {
       openingHoursSpecification: turnos.map((t) => ({

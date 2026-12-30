@@ -77,7 +77,6 @@ export function FotosVivas({ className }: { className?: string }) {
       if (!lienzo) return;
       const { clientWidth: ancho, clientHeight: alto } = canvas;
       lienzo.tamanio(ancho, alto, Math.min(devicePixelRatio, DETALLE) * calidad, 2.4e6);
-      escala = canvas.width / ancho;
       vida.apuro = true;
     };
 
@@ -86,6 +85,8 @@ export function FotosVivas({ className }: { className?: string }) {
       if (!lienzo || (!ensayo && document.querySelector("#inicio[data-tapa]"))) return;
       const marco = canvas.getBoundingClientRect();
       const medio = innerHeight * 0.5;
+      // Medido en la pantalla: mientras la cámara entra, la sección todavía se está agrandando.
+      escala = canvas.width / marco.width;
       lienzo.limpiar();
       lienzo.dar("t", vida.t);
       lienzo.dar("fuerza", vida.fuerza);
@@ -153,7 +154,7 @@ export function FotosVivas({ className }: { className?: string }) {
         cerca.disconnect();
         empezar();
       },
-      { rootMargin: "150% 0px" },
+      { rootMargin: "125% 0px" },
     );
     cerca.observe(canvas);
     const vista = new IntersectionObserver(([e]) => (e.isIntersecting ? vida.empezar() : vida.parar()));

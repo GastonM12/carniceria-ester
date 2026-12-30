@@ -2,49 +2,31 @@
 
 import { useSyncExternalStore } from "react";
 
-/** Donde se recuerda lo que eligió la persona: "si" o "no". */
-export const CLAVE_MOVIMIENTO = "movimiento";
-export const MOVIMIENTO_LIBRE = "(prefers-reduced-motion: no-preference)";
+/** Donde se recuerda lo que eligió la persona: "si" o "no". Lo lee el arranque, en `layout.tsx`. */
+const CLAVE = "movimiento";
 
 const oyentes = new Set<() => void>();
 
-const leer = () => {
-  // El código llegó tan tarde que la página ya se mostró quieta: se la deja así.
-  if (document.documentElement.hasAttribute("data-quieta")) return false;
-  let elegido: string | null = null;
-  try {
-    elegido = localStorage.getItem(CLAVE_MOVIMIENTO);
-  } catch {}
-  return elegido ? elegido === "si" : matchMedia(MOVIMIENTO_LIBRE).matches;
-};
-
 export function elegirMovimiento(quiere: boolean) {
   try {
-    localStorage.setItem(CLAVE_MOVIMIENTO, quiere ? "si" : "no");
+    localStorage.setItem(CLAVE, quiere ? "si" : "no");
   } catch {}
   document.documentElement.removeAttribute("data-quieta");
   document.documentElement.toggleAttribute("data-anim", quiere);
   oyentes.forEach((f) => f());
 }
 
-/** ¿La página se mueve? Lo decide el aparato, salvo que la persona haya elegido otra cosa. */
+/** ¿La página se mueve? Arranca siempre en movimiento, salvo que la persona haya elegido dejarla quieta. */
 export const useMovimiento = () =>
   useSyncExternalStore(
     (avisar) => {
       document.documentElement.setAttribute("data-lista", "");
-      const media = matchMedia(MOVIMIENTO_LIBRE);
-      const cambio = () => {
-        document.documentElement.toggleAttribute("data-anim", leer());
-        avisar();
-      };
       oyentes.add(avisar);
-      media.addEventListener("change", cambio);
       return () => {
         oyentes.delete(avisar);
-        media.removeEventListener("change", cambio);
       };
     },
-    leer,
+    () => document.documentElement.hasAttribute("data-anim"),
     () => false,
   );
 

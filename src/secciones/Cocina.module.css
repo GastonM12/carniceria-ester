@@ -12,6 +12,38 @@
   }
 }
 
+/* Mientras la cámara del inicio se mete en la imagen, esto la espera quieto en la pantalla. Después sigue de largo. */
+@media (min-height: 520px) {
+  [data-anim] .lugar {
+    scroll-margin-top: calc(var(--espera) * -1);
+    background: var(--carbon);
+    overflow-x: clip;
+  }
+
+  [data-anim] .lugar::after {
+    content: "";
+    display: block;
+    height: var(--espera);
+  }
+
+  [data-anim] .cocina {
+    position: sticky;
+    top: 0;
+    /* Siempre en su propia capa: si no, al terminar de agrandarse se vuelve a dibujar entera y frena. */
+    will-change: transform;
+  }
+
+  /* Mientras se agranda, un marco oscuro tapa el filo de las fotos. */
+  [data-anim] .cocina::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: 4;
+    border: 3px solid var(--carbon);
+    pointer-events: none;
+  }
+}
+
 .cabeza {
   position: absolute;
   inset: 0 0 auto;

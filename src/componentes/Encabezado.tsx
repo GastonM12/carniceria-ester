@@ -5,12 +5,7 @@ import { enlaceTienda } from "@/datos/tienda";
 import { alMover } from "@/lib/avance";
 import s from "./Encabezado.module.css";
 import { Logo } from "./Logo";
-
-const ENLACES = [
-  { texto: "Quiénes somos", href: "#quienes-somos" },
-  { texto: "Qué cocinar", href: "#cocina" },
-  { texto: "Dónde estamos", href: "#contacto" },
-];
+import { Menu } from "./Menu";
 
 /**
  * El botón de comprar acompaña toda la página y se esconde cuando ya hay otro a la vista.
@@ -56,13 +51,7 @@ export function Encabezado() {
       >
         <Logo />
       </a>
-      <nav className={s.enlaces} aria-label="Partes de la página">
-        {ENLACES.map((e) => (
-          <a key={e.href} href={e.href}>
-            {e.texto}
-          </a>
-        ))}
-      </nav>
+      <Menu />
       <a className={`boton ${s.comprar}`} href={enlaceTienda()} data-sobra={sobra || undefined}>
         Comprar online
       </a>

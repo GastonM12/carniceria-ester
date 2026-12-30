@@ -3,6 +3,7 @@ import { mezcla } from "@/lib/cuentas";
 import { Lienzo, traerFoto } from "@/lienzo/lienzo";
 import { CAMPO } from "./sombreador";
 
+export type Punto = { x: number; y: number };
 export type Disco = { x: number; y: number; r: number };
 type Caja = { x: number; y: number; ancho: number; alto: number };
 
@@ -10,6 +11,13 @@ type Caja = { x: number; y: number; ancho: number; alto: number };
 const DESTINO = 0.884;
 /** Cuánto avanza la cámara por el campo, además de acercar la foto. */
 const AVANZA = 0.95;
+/** El pecho de esa vaca en la foto: su parte más oscura, por donde entra la cámara al final. */
+const PECHO = { x: 0.896, y: 0.562 };
+/** A qué distancia del horizonte pisa, que es lo que dice cuánto se mueve (VACAS y HZ, en el sombreador). */
+const HORIZONTE = 0.515;
+const LEJOS = 0.168;
+/** Cuánto ocupa lo oscuro del pecho, en partes de la foto. */
+const SOMBRA = { ancho: 0.07, alto: 0.09 };
 
 export type Momento = {
   sol: Disco;
@@ -23,12 +31,18 @@ export type Momento = {
   rayos: number;
   /** Por dónde va la bandada: 0 todavía no entró, 1 ya se fue. */
   aves: number;
-  /** Cuánto corrió la llama por el horizonte. */
+  /** Cuánto se encendió el resplandor del horizonte. */
   mecha: number;
   /** Cuánto se prendió la frase. */
   fuego: number;
-  /** Cuánto se abrió la escena por el horizonte, para cada lado, en píxeles. */
-  corte: number;
+  /** Cuántas veces se agrandó la imagen al meterse la cámara en la vaca. */
+  zoom: number;
+  /** En qué lugar de la pantalla está el punto en el que se mete. */
+  lugar: Punto;
+  /** Cuánto cubre ya la sombra de la vaca. */
+  sombra: number;
+  /** Cuánto se ve ya lo que sigue: 0 nada, 1 todo. */
+  pasa: number;
 };
 
 /** Lo que se mueve solo, sin que nadie baje. */
@@ -98,6 +112,8 @@ export class Escena {
   private cajas: [Caja, Caja] = [{ x: 0, y: 0, ancho: 1, alto: 1 }, { x: 0, y: 0, ancho: 1, alto: 1 }];
   ancho = 0;
   alto = 0;
+  /** El pecho de la vaca en la pantalla, y cuánto hay que agrandarlo para que la llene. */
+  pecho = { x: 0, y: 0, llena: 1 };
 
   private constructor(
     private canvas: HTMLCanvasElement,
@@ -123,14 +139,21 @@ export class Escena {
     };
     this.ancho = marco.width;
     this.alto = marco.height;
-    this.cajas = [cajaDe(foto), cajaDe(llegada)];
+    const campo = cajaDe(llegada);
+    this.cajas = [cajaDe(foto), campo];
+    const cerca = 1 - AVANZA * LEJOS;
+    this.pecho = {
+      x: campo.x + campo.ancho * (DESTINO + (PECHO.x - DESTINO) / cerca),
+      y: campo.y + campo.alto * (HORIZONTE + (PECHO.y - HORIZONTE) / cerca),
+      llena: 1.15 * Math.max(marco.width / (campo.ancho * SOMBRA.ancho), marco.height / (campo.alto * SOMBRA.alto)),
+    };
     this.lienzo.tamanio(marco.width, marco.height, Math.min(devicePixelRatio, 2) * this.calidad);
     const e = (this.escala = this.canvas.width / marco.width);
     this.lienzo.textura("logo", calado(Math.min(1600, Math.ceil(sol.getBoundingClientRect().width * e))));
     this.lienzo.dar("tam", this.canvas.width, this.canvas.height);
 
     const renglones = cajaDe(frase, AIRE);
-    this.lienzo.textura("frase", copiar(frase, renglones, Math.min(e, 1600 / renglones.ancho)));
+    this.lienzo.textura("frase", copiar(frase, renglones, Math.min(e * 3, 2048 / renglones.ancho)));
     this.lienzo.dar("marco", renglones.x * e, renglones.y * e, renglones.ancho * e, renglones.alto * e);
   }
 
@@ -155,7 +178,10 @@ export class Escena {
     lienzo.dar("caja", mezcla(a.x, b.x, va) * e, mezcla(a.y, b.y, va) * e, ancho * e, ((ancho * a.alto) / a.ancho) * e);
     lienzo.dar("camara", c * AVANZA, mezcla(0.6, DESTINO, c), costado);
     lienzo.dar("sol", m.sol.x * e, m.sol.y * e, m.sol.r * e);
-    lienzo.dar("corte", m.corte * e);
+    // La vaca se corre con la cámara, y el punto se corre con ella.
+    const corrida = (costado * LEJOS * b.ancho) / (1 - AVANZA * LEJOS);
+    lienzo.dar("foco", (this.pecho.x - corrida) * e, this.pecho.y * e, m.sombra);
+    lienzo.dar("zoom", (m.lugar.x - corrida / m.zoom) * e, m.lugar.y * e, m.zoom, m.pasa);
     for (const k of ["letras", "hora", "rayos", "aves", "mecha", "fuego"] as const) lienzo.dar(k, m[k]);
     lienzo.dar("t", t);
     lienzo.dar("viento", viento);

@@ -9,7 +9,9 @@ uniform vec4 caja;     // dónde cae la foto: x, y, ancho y alto
 uniform vec4 marco;    // dónde cae la frase que se prende fuego
 uniform vec3 sol;      // centro y radio
 uniform vec3 camara;   // cuánto avanzó, hacia qué punto de la foto va, y cuánto se corrió al costado
-uniform float letras, hora, alba, corte, rayos, aves, mecha, fuego, t, viento;
+uniform vec3 foco;     // el punto de la vaca en el que se mete la cámara, y cuánto cubre ya su sombra
+uniform vec4 zoom;     // en qué lugar de la pantalla está ese punto, cuánto se agranda y cuánto se ve lo que sigue
+uniform float letras, hora, alba, rayos, aves, mecha, fuego, t, viento;
 
 const float HZ = .515;                 // el horizonte en la foto
 const vec2 CLARO = vec2(.87, .92);     // cuánta luz tiene el cielo arriba y abajo
@@ -111,16 +113,14 @@ vec3 ardor(float c) { return vec3(1.25, .50, .13) * smoothstep(0., .45, c) + vec
 
 void main() {
   vec2 px = uv * tam;
-  float raya = caja.y + caja.w * loma((px.x - caja.x) / caja.z);
 
-  // El corte: la escena se abre por el horizonte.
-  float filo = -1e4;
-  if (corte > 0.) {
-    float d = px.y - raya;
-    if (abs(d) < corte) { color = vec4(0.); return; }
-    filo = corte - abs(d);
-    px.y += d < 0. ? corte : -corte;
-  }
+  // Adentro de la vaca todo es sombra, del mismo negro que tiene atrás la cocina: el campo ya no hace falta.
+  const vec3 SOMBRA = vec3(20., 17., 15.) / 255.;
+  if (foco.z >= 1.) { color = vec4(SOMBRA, 1.) * (1. - zoom.w); return; }
+
+  // La cámara se mete en la vaca.
+  px = foco.xy + (px - zoom.xy) / zoom.z;
+  float raya = caja.y + caja.w * loma((px.x - caja.x) / caja.z);
 
   float tapa;
   vec4 donde = enFoto((px - caja.xy) / caja.zw, tapa);
@@ -204,23 +204,10 @@ void main() {
   // Lo que pasa de noche
   if (oscuro > .2) {
     float e = (px.y - raya) / tam.y;
-    // Las vacas tapan la luz que viene de atrás.
-    float atras = e < 0. ? mix(1., cielo, smoothstep(-.001, -.006, e)) : 1.;
-    atras *= 1. - tapa * smoothstep(.17, .09, luz(textureLod(foto, p, 2.).rgb));
-    float abre = clamp(corte / (tam.y * .03), 0., 1.);
-    // La mecha: arranca donde se escondió el sol y corre por el horizonte para el otro lado.
-    float punta = mix(sol.x, -.12 * tam.x, mecha), prendida = smoothstep(0., .02, mecha);
-    float paso = smoothstep(-.004, .012, (px.x - punta) / tam.x) * smoothstep(0., .1, mecha * 2.5 - (px.x - sol.x) / tam.x);
+    // Donde se escondió el sol queda un resplandor que sube por el cielo, sin ninguna línea, y brasas sueltas.
     float tiembla = .75 + .5 * ruido(vec2(px.x / tam.y * 14., t * 2.4));
-    todo += vec3(1., .36, .10) * (exp(-abs(e) / .0055) + .16 * exp(-abs(e) / .035)) * paso * prendida * tiembla * atras * (1. - abre);
-    todo += vec3(1., .78, .45) * exp(-abs(e) / .0016) * paso * prendida * atras * (1. - abre);
-    if (mecha > 0. && mecha < 1.) {
-      vec2 h = vec2((px.x - punta) / tam.y, e);
-      float cola = exp(-length(h * vec2(h.x > 0. ? .45 : 1.5, 1.)) / .022);
-      todo += vec3(1.3, .62, .22) * cola * prendida * smoothstep(1., .85, mecha) * mix(.2, 1., atras);
-      todo += vec3(1.3, .74, .32) * chispas(vec2(h.x * 34., -e * 34. + 1.2), 5., t) * exp(-abs(h.x) * 11.) * prendida;
-    }
-    float brasas = max(paso * smoothstep(.15, .8, mecha) * .8, abre);
+    todo += vec3(.34, .10, .025) * exp(min(e, 0.) / .13) * mecha * cielo;
+    float brasas = smoothstep(.15, .8, mecha) * .8 * smoothstep(5., 2., zoom.z);
     if (brasas > 0. && e < .01 && e > -.42) todo += vec3(1.2, .52, .16) * chispas(vec2(px.x / tam.y * 17., -e * 17.), 7., t) * brasas;
     if (e > .03) todo += vec3(.80, .92, .28) * (luciernagas(px, .115) + .7 * luciernagas(px + 57., .072)) * smoothstep(.35, 1., oscuro) * smoothstep(.03, .09, e);
 
@@ -228,25 +215,26 @@ void main() {
     vec2 q = (px - marco.xy) / marco.zw;
     if (fuego > 0. && all(greaterThan(q, vec2(0.))) && all(lessThan(q, vec2(1.)))) {
       float grano = ruido(px / tam.y * 26.) * .6 + ruido(px / tam.y * 70.) * .4;
-      // El fuego viene de la mecha: entra por abajo y por la derecha.
+      // El fuego viene del horizonte: entra por abajo y por la derecha.
       float frente = fuego * 1.75 - ((1. - q.x) * .55 + (1. - q.y) * .45 + grano * .42);
       float quema = smoothstep(0., .05, frente), fresco = smoothstep(.03, .5, frente);
       vec2 aire = vec2(ruido(vec2(px.x / tam.y * 30., px.y / tam.y * 16. + t * 2.6)) - .5, 0.) * .05;
-      float letra = texture(frase, q).r;
-      float llama = textureLod(frase, q + vec2(aire.x * .12, .035), 2.6).r * ruido(vec2(px.x / tam.y * 42., px.y / tam.y * 20. + t * 3.4));
-      vec2 m = 16. / vec2(textureSize(frase, 0));
-      float halo = (textureLod(frase, q + m, 4.8).r + textureLod(frase, q - m, 4.8).r + textureLod(frase, q + vec2(m.x, -m.y), 4.8).r + textureLod(frase, q - vec2(m.x, -m.y), 4.8).r) * .25;
+      float detalle = float(textureSize(frase, 0).x) / (marco.z * zoom.z);
+      float nitidez = clamp(detalle, .08, 1.);
+      float tinte = smoothstep(.5 - .5 * nitidez, .5 + .5 * nitidez, textureLod(frase, q, max(0., log2(detalle))).r);
+      // La frase está dibujada más grande que como se ve: el fuego se mide sobre lo que se ve.
+      float fino = max(0., log2(detalle * zoom.z));
+      float llama = textureLod(frase, q + vec2(aire.x * .12, .035), 2.6 + fino).r * ruido(vec2(px.x / tam.y * 42., px.y / tam.y * 20. + t * 3.4));
+      vec2 m = 16. * exp2(fino) / vec2(textureSize(frase, 0));
+      float halo = (textureLod(frase, q + m, 4.8 + fino).r + textureLod(frase, q - m, 4.8 + fino).r + textureLod(frase, q + vec2(m.x, -m.y), 4.8 + fino).r + textureLod(frase, q - vec2(m.x, -m.y), 4.8 + fino).r) * .25;
       float calor = quema * (1. - fresco) + .10 * quema * tiembla;
       vec3 tinta = mix(ardor(.35 + .65 * (1. - fresco)), vec3(.953, .929, .890), fresco);
-      todo = mix(todo, tinta, letra * quema);
-      todo += ardor(.55) * llama * llama * 2.4 * calor * (1. - letra);
+      todo = mix(todo, tinta, tinte * quema);
+      todo += ardor(.55) * llama * llama * 2.4 * calor * (1. - tinte);
       todo += vec3(1., .36, .09) * halo * (.55 * calor + .10 * quema);
     }
   }
 
-  // El borde del corte, al rojo
-  float abierto = clamp(corte / (tam.y * .03), 0., 1.);
-  todo += vec3(.95, .33, .09) * .62 * exp(filo / (tam.y * .02)) * abierto;
-  todo = mix(todo, vec3(1., .60, .30), exp(filo / (tam.y * .0016)) * abierto);
-  color = vec4(todo + (azar(uv * tam) - .5) * .02, 1.);
+  todo = mix(todo + (azar(uv * tam) - .5) * .02, SOMBRA, foco.z);
+  color = vec4(clamp(todo, 0., 1.), 1.) * (1. - zoom.w);
 }`;

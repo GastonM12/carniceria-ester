@@ -1,14 +1,222 @@
+/* ---------- La pared, con el título ---------- */
+
+.frente {
+  overflow: clip;
+}
+
+.logo {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--margen) - 0.3rem);
+  top: clamp(0.75rem, 1.5vw, 1.4rem);
+  width: clamp(4rem, 5.4vw, 5.25rem);
+  border-radius: 50%;
+}
+
+.pared {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: clip;
+  padding: clamp(6.5rem, 14vh, 8.5rem) 0 clamp(1.5rem, 4vh, 2.75rem) var(--margen);
+}
+
+.titulo {
+  font-size: min(clamp(3.4rem, 1.4rem + 6.4vw, 7.5rem), 16vh);
+}
+
+.pared p {
+  margin-top: 1rem;
+}
+
 .ventana {
   flex: none;
-  align-self: center;
-  width: min(44vw, 62vh);
-  margin: -7vh -2.5vw -4vh 0;
+  width: min(36vw, 52vh);
+  margin: -12vh -3vw -14vh 0;
+}
+
+/* ---------- La franja roja con los rubros, que acompaña ---------- */
+
+.rubros {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--pintura);
+  color: var(--pared);
+}
+
+.rubros ul {
+  display: flex;
+  gap: clamp(1.4rem, 2.6vw, 2.75rem);
+  overflow-x: auto;
+  padding-inline: var(--margen);
+  scrollbar-width: none;
+}
+
+.rubros a {
+  display: block;
+  padding: 0.85rem 0 0.9rem;
+  font: 500 1.5rem/1.2 var(--fuente-caslon), Georgia, serif;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.rubros a:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  .rubros a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+}
+
+/* ---------- La pizarra de precios ---------- */
+
+.tablero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(23rem, 31vw, 28rem);
+  gap: clamp(2rem, 5vw, 5.5rem);
+  padding: clamp(2rem, 4vw, 3.5rem) var(--margen) 5rem;
+}
+
+.pizarra {
+  display: grid;
+  gap: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.pizarra section {
+  scroll-margin-top: 5.5rem;
+}
+
+.pizarra h2 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
+}
+
+.pizarra li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 13rem;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  min-height: 4.5rem;
+  border-bottom: 1px solid rgb(243 237 227 / 0.2);
+}
+
+.nombre {
+  font: 500 1.6rem/1.15 var(--fuente-caslon), Georgia, serif;
+}
+
+.precio {
+  color: rgb(243 237 227 / 0.78);
+  white-space: nowrap;
+}
+
+.precio strong {
+  color: var(--cal);
+  font-size: 1.15em;
+}
+
+.cuanto {
+  grid-column: -2;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+}
+
+.cuanto > span {
+  flex: 1;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.cuanto button {
+  min-height: 3rem;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+
+.agregar {
+  padding: 0 1.4rem;
+  box-shadow: inset 0 0 0 2px var(--cal);
+}
+
+.menos,
+.mas {
+  width: 3rem;
+  background: var(--cal);
+  color: var(--tinta);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .agregar:hover {
+    background: var(--cal);
+    color: var(--tinta);
+  }
+}
+
+.agregar:active,
+.menos:active,
+.mas:active {
+  background: var(--cal-sombra);
+  color: var(--tinta);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Sin el código no se puede anotar: queda la lista de precios. */
+:global(html:not([data-lista])) .cuanto {
+  visibility: hidden;
+}
+
+@media (max-width: 999px) {
+  .tablero {
+    display: block;
+    /* Abajo asoma el papel. */
+    padding-bottom: 8rem;
+  }
 }
 
 @media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .pared {
+    padding-top: 6.25rem;
+  }
+
+  .pared > div:first-child {
+    position: relative;
+    z-index: 1;
+  }
+
   .ventana {
-    align-self: end;
-    width: min(74vw, 32vh);
-    margin: 0 -7vw 0 0;
+    align-self: start;
+    width: min(46vw, 34vh);
+    margin: -5.5rem -9vw -3rem -9vw;
+  }
+}
+
+@media (max-width: 639px) {
+  .pizarra li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: 0.8rem;
+  }
+
+  /* Con el precio, el nombre va arriba y ocupa todo el renglón. */
+  .nombre:not(:has(+ .cuanto)) {
+    grid-column: 1 / -1;
+  }
+
+  .cuanto {
+    width: 11rem;
   }
 }

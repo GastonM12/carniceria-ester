@@ -17,3 +17,12 @@ export const sarabun = localFont({
   variable: "--fuente-sarabun",
   display: "swap",
 });
+
+/** Reenie Beanie: la letra a mano del papel del pedido. */
+export const lapicera = localFont({
+  src: "../../node_modules/@fontsource/reenie-beanie/files/reenie-beanie-latin-400-normal.woff2",
+  weight: "400",
+  variable: "--fuente-lapicera",
+  display: "swap",
+  preload: false,
+});

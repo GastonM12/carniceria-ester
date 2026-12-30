@@ -19,19 +19,6 @@
   display: none;
 }
 
-/* Si el aparato pide las páginas quietas, acá se la puede ver en movimiento. */
-.invita {
-  position: absolute;
-  right: var(--margen);
-  top: clamp(4.6rem, 6.4vw, 6.4rem);
-  color: var(--tinta);
-}
-
-:global(html[data-anim]) .invita,
-:global(html:not([data-lista])) .invita {
-  display: none;
-}
-
 .portada {
   position: absolute;
   inset: auto var(--margen) clamp(1.25rem, 4.6svh, 2.75rem);
@@ -117,10 +104,6 @@
 }
 
 @media (max-aspect-ratio: 1/1) {
-  .invita {
-    top: calc(var(--escena) * 0.4);
-  }
-
   .portada {
     display: block;
   }
@@ -188,10 +171,10 @@
 @media (min-height: 520px) {
   [data-anim] .inicio {
     z-index: 2;
-    height: calc(var(--escena-max) + 330vh);
-    height: calc(var(--escena-max) + 330svh);
-    /* "¿Qué cocinás hoy?" espera abajo de esta escena y aparece cuando se abre. */
-    margin-bottom: calc(var(--escena-max) * -1);
+    height: calc(var(--escena-max) + 387vh);
+    height: calc(var(--escena-max) + 387svh);
+    /* "¿Qué cocinás hoy?" espera quieta abajo de esta escena, y aparece cuando la cámara se mete en la imagen. */
+    margin-bottom: calc(var(--escena-max) * -1 - var(--espera));
     background: none;
     pointer-events: none;
   }

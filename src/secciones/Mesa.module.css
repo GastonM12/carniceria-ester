@@ -1,6 +1,6 @@
 .mesa {
   position: relative;
-  padding: clamp(4rem, 8vw, 8.5rem) var(--margen) clamp(4rem, 9vw, 9rem);
+  padding: clamp(4rem, 8vw, 8.5rem) var(--margen) clamp(2.5rem, 4vw, 4rem);
 }
 
 .titulo {
@@ -37,7 +37,7 @@
 
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
   .mesa {
-    padding-block: 3.5rem 5rem;
+    padding-block: 3.5rem 3rem;
   }
 
   .titulo {

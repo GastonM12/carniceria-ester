@@ -25,20 +25,26 @@ Todo está en `src/datos/negocio.ts`. Lo que dice `null` no se muestra; al compl
 | `historia` | una o dos frases, hasta unas 25 palabras | A continuación de "Somos una carnicería de familia…" |
 | `direccion` | `"Calle 123"` | Final, mapa y buscadores |
 | `turnoManana`, `turnoTarde` | `{ desde: "8:00", hasta: "12:30" }` | Final y buscadores |
-| `whatsapp` | `"549XXXXXXXXXX"` (código de país y área, sin 0 ni 15) | Final y página de la tienda |
+| `whatsapp` | `"549XXXXXXXXXX"` (código de país y área, sin 0 ni 15) | Final y tienda |
 | `telefono` | como se lee | Final |
 | `instagram`, `facebook` | solo el usuario, sin `@` | Final |
 | `sitio` | dirección web definitiva | Buscadores y vista previa al compartir |
 
-## Conectar la tienda online (REOS)
+## La tienda (REOS)
 
-Todos los botones de compra salen de `src/datos/tienda.ts`. Mientras `direccion` sea `null` llevan a la página
-provisoria `/tienda`. Al escribir ahí la dirección de la tienda van directo, con lo que la persona eligió:
+`/tienda` muestra los productos que están en REOS y un papel donde se va anotando el pedido. Al
+confirmarlo entra en REOS como cualquier pedido online. Nada se carga acá: nombres, precios y rubros se cambian en REOS.
 
-- una forma de cocinar: `?categoria=parrilla`, `horno`, `olla` o `listos` (milanesas, hamburguesas…)
-- un corte: `?corte=vacio`, con el `id` de cada corte de `src/datos/cortes.ts`
-
-Si la tienda usa otros nombres para esos dos datos, se cambian en `parametros`, en el mismo archivo.
+- El comercio se elige con `COMERCIO_REOS`, en `src/datos/tienda.ts`. Es el nombre público, no una clave.
+- Por ahora no se ven los precios. Se prenden con `MOSTRAR_PRECIOS`, en `src/datos/tienda.ts`.
+- Un cambio en REOS aparece solo, en un minuto más o menos. Lo que no tiene precio no se muestra.
+- El precio del pedido lo pone REOS al recibirlo: la página manda solo productos y cantidades.
+- Si REOS se cae queda la última lista. Si nunca contestó, o si falla al mandar, se ofrece hacer el pedido por WhatsApp
+  ya escrito. El motivo sale en el registro del servidor, en una línea que empieza con `REOS:`.
+- REOS acepta hasta 10 pedidos cada 15 minutos desde una misma dirección, y los de la página salen todos del servidor.
+- Los botones de la página principal llegan con lo elegido (`?categoria=parrilla`, `?corte=vacio`) y eso va primero.
+  Si un corte se llama distinto en REOS, se anota en `EN_REOS`, en `src/datos/tienda.ts`.
+- Para probar sin mandar pedidos de verdad: `REOS_API_URL` con la dirección de otro servidor.
 
 ## Cambiar las fotos
 
@@ -60,13 +66,14 @@ Cada parte de la página es un archivo de `src/secciones/`, en este orden:
 
 | Archivo | Qué es |
 | --- | --- |
-| `Inicio` | El campo: el logo sale como un sol, cruza, se esconde, y la noche se abre con un corte |
+| `Inicio` | El campo: el logo sale como un sol, cruza, se esconde, y la cámara se mete en la vaca hasta salir en la cocina |
 | `Cocina` | "¿Qué cocinás hoy?": las cuatro fotos que llevan a la tienda |
 | `Cortes` | La lista de los 19 cortes pintada en la pared; cada nombre lleva a la tienda |
 | `Mesa` | "Vos poné la mesa": encargos, entrega y formas de pago |
 | `Frente` | El logo vuelve a salir, pintado en la pared, y están los datos |
 
-La página de la tienda en camino es `src/app/tienda/page.tsx`. Lo que va pintado en la pared usa `Pintado`, que lo
+El menú es `src/componentes/Menu.tsx`: una fila en la computadora y, con menos ancho, el frente del local a pantalla
+completa. La tienda está en `src/app/tienda/`: `Pedido` es la pizarra de precios y `Papel`, la lista escrita a mano. Lo que va pintado en la pared usa `Pintado`, que lo
 escribe de a pedazos, como con un pincel.
 
 Los nombres de los cortes y los consejos de cocción están en `src/datos/cortes.ts`.
@@ -83,10 +90,9 @@ Los nombres de los cortes y los consejos de cocción están en `src/datos/cortes
 - De una página a la otra se pasa con un corte. Lo hace el navegador: está en `globals.css` ("tajo") y en
   `src/lib/paso.ts`, que lleva el plato elegido hasta la tienda. En los navegadores que no lo tienen, cambia normal.
 - Los teléfonos que cubre están en `browserslist`, en `package.json`: desde 2021 en adelante, y iPhone con iOS 15.4.
-- Si el aparato pide menos movimiento, algo no carga o la pantalla es muy baja, se ve lo mismo como una página
-  común, con una invitación arriba para verla en movimiento. Al final hay un botón para cambiarlo cuando se quiera, y
-  la página se acuerda de lo elegido.
-  En Windows ese pedido sale de Configuración > Accesibilidad > Efectos visuales > Efectos de animación.
+- La página arranca siempre en movimiento, aunque el aparato tenga las animaciones apagadas. Se quitan con el botón que
+  está en el menú y al final, y la página se acuerda de lo elegido.
+- Si algo no carga o la pantalla es muy baja, se ve lo mismo como una página común.
 
 ## Para que siga andando fluida
 

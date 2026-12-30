@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Sol } from "@/componentes/Logo";
-import { enlaceMapa, enlaceWhatsApp, NEGOCIO, SALUDO, type Turno } from "@/datos/negocio";
+import { enlaceMapa, enlaceTelefono, enlaceWhatsApp, NEGOCIO, SALUDO, type Turno } from "@/datos/negocio";
 import { enlaceTienda } from "@/datos/tienda";
 import { BAJADA_EN_CSS, useAvance } from "@/lib/avance";
 import { suave, tramo } from "@/lib/cuentas";
@@ -16,7 +16,7 @@ const cuando = turnoManana && turnoTarde ? `${horas(turnoManana)} y ${horas(turn
 
 const CONTACTOS = [
   { texto: "WhatsApp", href: enlaceWhatsApp(SALUDO) },
-  { texto: telefono, href: telefono && `tel:${telefono.replace(/[^\d+]/g, "")}` },
+  { texto: telefono, href: enlaceTelefono() },
   { texto: "Instagram", href: instagram && `https://www.instagram.com/${instagram}` },
   { texto: "Facebook", href: facebook && `https://www.facebook.com/${facebook}` },
 ].filter((c) => c.href);
@@ -30,10 +30,10 @@ export function Frente() {
   useAvance(
     caja,
     useMovimiento() && !BAJADA_EN_CSS,
-    ({ arriba, largo, alto }) => (alto * 0.35 - arriba) / (largo - alto * 0.65),
+    ({ arriba, largo, alto }) => (alto - arriba) / largo,
     (p) => {
-      disco.current!.style.setProperty("--sube", suave(tramo(p, 0, 0.7)).toFixed(4));
-      (disco.current!.lastElementChild as SVGElement).style.setProperty("--letras", tramo(p, 0.62, 0.95).toFixed(4));
+      disco.current!.style.setProperty("--sube", suave(tramo(p, 0, 0.76)).toFixed(4));
+      (disco.current!.lastElementChild as SVGElement).style.setProperty("--letras", tramo(p, 0.66, 0.95).toFixed(4));
     },
   );
 
@@ -65,7 +65,7 @@ export function Frente() {
               Cómo llegar
             </a>
             {CONTACTOS.map((c) => (
-              <a key={c.texto} className="enlace" href={c.href!} target="_blank" rel="noreferrer">
+              <a key={c.texto} className="enlace" href={c.href!} target={c.href!.startsWith("tel:") ? undefined : "_blank"} rel="noreferrer">
                 {c.texto}
               </a>
             ))}

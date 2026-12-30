@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import type { Disco, Escena, Momento } from "@/campo/escena";
 import { discoDe, montar } from "@/campo/montar";
-import { BotonMovimiento } from "@/componentes/BotonMovimiento";
 import { Campo, Llegada } from "@/componentes/Campo";
 import { NEGOCIO } from "@/datos/negocio";
 import { enlaceTienda } from "@/datos/tienda";
@@ -15,14 +14,20 @@ import s from "./Inicio.module.css";
 
 /** Lo que tarda el lienzo en aparecer sobre la foto (`.lienzo`, en el CSS). El sol sale recién después. */
 const FUNDIDO = 400;
+/** En qué parte de la bajada empieza a meterse la cámara. Todo lo anterior se cuenta antes. */
+const ENTRA = 0.767;
+/** Del tamaño de qué se ve la cocina cuando aparece. */
+const LEJOS = 0.7;
+/** Cuánto oscurece después de que se esconde el sol: 0 nada, 1 noche cerrada. */
+const ATARDECER = 0.3;
 
-const PUEBLO = [
-  ["Pueblo", "chico,"],
-  ["asado", "grande."],
+const FAMILIA = [
+  ["De", "familia"],
+  ["a", "familia."],
 ];
 
 /** Cada palabra sube desde atrás de su renglón, una después de la otra. */
-const pueblo = PUEBLO.map((renglon, i) => (
+const familia = FAMILIA.map((renglon, i) => (
   <span key={i} className={s.renglon} data-recorta>
     {renglon.map((palabra, j) => (
       <span key={palabra} className={s.palabra}>
@@ -35,8 +40,8 @@ const pueblo = PUEBLO.map((renglon, i) => (
 
 /**
  * Un día entero en el campo. El logo es el sol: sale en la esquina izquierda, cruza el cielo perdiendo las letras y se
- * esconde atrás de la vaca de la derecha. De noche, la última luz corre por el horizonte, prende la frase
- * y se abre como un corte sobre "¿Qué cocinás hoy?".
+ * esconde atrás de la vaca de la derecha. Con el cielo todavía encendido se prende la frase
+ * y la cámara se mete en esa vaca: de su sombra sale "¿Qué cocinás hoy?".
  */
 export function Inicio() {
   const caja = useRef<HTMLElement>(null);
@@ -53,6 +58,9 @@ export function Inicio() {
     const escenario = el("escenario");
     const [portada, segunda, tinta, claro, relato, fuego] = ["portada", "segunda", "tinta", "claro", "relato", "fuego"].map((n) => el(n));
     const disco = el<SVGElement>("sol");
+    const abajo = nodo.nextElementSibling!;
+    const cocina = abajo.firstElementChild as HTMLElement;
+    const hojas = [portada.parentElement!, segunda];
     let escena: Escena | null = null;
     let desde: Disco = { x: 0, y: 0, r: 1 };
     let hasta: Disco = desde;
@@ -101,8 +109,12 @@ export function Inicio() {
       e.style.transform = `translate3d(0, ${(1 - viene) * 2.2 - va * 1.8}rem, 0)`;
     };
 
-    const cuadro = (p: number) => {
-      avance.current = p;
+    const cuadro = (bajada: number) => {
+      avance.current = bajada;
+      const mete = tramo(bajada, ENTRA, 1);
+      const pasa = suave(tramo(mete, 0.56, 0.8));
+      // Los tiempos de acá abajo son los del cuento, que termina en 0.9, justo antes de que se meta la cámara.
+      const p = Math.min(bajada / ENTRA, 1) * 0.9;
       const { clientWidth: ancho, clientHeight: alto } = escenario;
       const cruza = suave(tramo(p, 0.035, 0.47));
       const cae = tramo(p, 0.5, 0.71);
@@ -126,33 +138,47 @@ export function Inicio() {
       claro.parentElement!.style.visibility = pisa ? "" : "hidden";
       if (pisa) claro.parentElement!.style.clipPath = `circle(${sol.r}px at ${sol.x}px ${sol.y}px)`;
 
-      const abre = tramo(p, 0.9, 1) ** 1.7;
+      // Lo que sigue viene de más lejos y termina de acercarse al final.
+      const llega = 1 - (1 - tramo(mete, 0.5, 1)) ** 2;
+      cocina.style.transform = escena && mete > 0 && mete < 1 ? `scale(${mezcla(LEJOS, 1, llega)})` : "";
       if (escena) {
+        const { pecho } = escena;
+        const zoom = pecho.llena ** ((mete / 0.7) ** 1.15);
+        // La vaca viene hacia el medio de la pantalla, sin que se llegue a ver el borde de la foto.
+        const viene = suave(tramo(mete, 0, 0.6));
+        const medio = (de: number, lado: number) => Math.min(zoom * de, Math.max(lado - zoom * (lado - de), mezcla(de, lado / 2, viene)));
         momento = {
           sol,
           letras: 1 - tramo(p, 0.02, 0.19),
-          hora: Math.max(alba * 0.95, tramo(p, 0.12, 0.48)) + tramo(p, 0.55, 0.79),
+          hora: Math.max(alba * 0.95, tramo(p, 0.12, 0.48)) + ATARDECER * tramo(p, 0.55, 0.79),
           camara: suave(tramo(p, 0.06, 0.5)),
           rayos: suave(tramo(p, 0.36, 0.5)) * (1 - suave(tramo(p, 0.62, 0.71))),
           aves: tramo(p, 0.3, 0.6),
           mecha: tramo(p, 0.695, 0.8),
           fuego: tramo(p, 0.735, 0.86),
-          corte: abre * (alto * 0.68 + 90),
+          zoom,
+          lugar: { x: medio(pecho.x, ancho), y: medio(pecho.y, alto) },
+          sombra: suave(tramo(mete, 0.4, 0.57)),
+          pasa,
         };
         dibujar();
         fuego.style.opacity = "0";
       } else {
         claro.style.opacity = "0";
-        texto(fuego, p, 0.72, 0.9);
+        texto(fuego, p, 0.72, 0.85);
       }
       // Mientras no hay lienzo, el sol se apaga, oscurece y la escena se desvanece.
       disco.style.opacity = escena ? "" : `${1 - tramo(p, 0.02, 0.2)}`;
-      segunda.style.background = escena ? "" : `rgb(20 17 15 / ${tramo(p, 0.55, 0.7)})`;
-      escenario.style.opacity = escena ? "" : `${1 - abre}`;
-      nodo.toggleAttribute("data-tapa", p < 0.9);
-      nodo.toggleAttribute("data-abre", p > 0.95);
-      nodo.toggleAttribute("data-abierta", p > 0.999);
-      if (escena && p < 0.999) vida.empezar();
+      segunda.style.background = escena ? "" : `rgb(20 17 15 / ${0.5 * tramo(p, 0.55, 0.7)})`;
+      escenario.style.opacity = escena ? "" : `${1 - pasa}`;
+      for (const h of hojas) {
+        h.style.transformOrigin = "78% 66%";
+        h.style.transform = escena || !mete ? "" : `scale(${6 ** mete})`;
+      }
+      nodo.toggleAttribute("data-tapa", pasa === 0);
+      nodo.toggleAttribute("data-abre", mete > 0.85);
+      nodo.toggleAttribute("data-abierta", bajada > 0.999);
+      if (escena && pasa < 1) vida.empezar();
       else vida.parar();
     };
     pintar.current = cuadro;
@@ -166,7 +192,6 @@ export function Inicio() {
     /** Con el teclado se puede llegar a un botón que la escena todavía tapa, o que ya se fue: se va hasta donde se ve. */
     const mostrar = ({ target }: FocusEvent) => {
       const e = target as Element;
-      const abajo = nodo.nextElementSibling!;
       if (!e.matches(":focus-visible")) return;
       if (portada.contains(e) && avance.current > 0.015) requestAnimationFrame(() => scrollTo({ top: 0 }));
       if (abajo.contains(e) && avance.current < 1) requestAnimationFrame(() => abajo.scrollIntoView());
@@ -189,7 +214,7 @@ export function Inicio() {
       vida.parar();
       pintar.current = null;
       for (const a of ["data-tapa", "data-abre", "data-abierta"]) nodo.removeAttribute(a);
-      for (const e of [escenario, disco, portada, segunda, tinta, claro, claro.parentElement!, relato, fuego]) e.removeAttribute("style");
+      for (const e of [escenario, disco, portada, segunda, tinta, claro, claro.parentElement!, relato, fuego, cocina, ...hojas]) e.removeAttribute("style");
     };
   }, [vive]);
 
@@ -206,7 +231,6 @@ export function Inicio() {
         <div className={s.hoja}>
           <Campo hora="tarde" conLogo primera />
           <canvas className={s.lienzo} data-lienzo aria-hidden="true" />
-          <BotonMovimiento className={s.invita} />
           <div className={s.portada} data-portada>
             <h1>
               <span data-recorta>
@@ -228,11 +252,11 @@ export function Inicio() {
           <Campo hora="ocaso" />
           <Llegada className={s.llegada} />
           <h2 className={s.titulo} data-tinta>
-            {pueblo}
+            {familia}
           </h2>
           <div className={s.capa} aria-hidden="true">
             <p className={s.titulo} data-claro>
-              {pueblo}
+              {familia}
             </p>
           </div>
           <p className={s.relato} data-relato>

@@ -33,38 +33,40 @@ const ANCHOS = [640, 960, 1200, 1440, 1900];
  */
 export function Cocina() {
   return (
-    <section id="cocina" className={s.cocina} aria-labelledby="titulo-cocina">
-      <header className={s.cabeza}>
-        <h2 id="titulo-cocina" className="sube">
-          ¿Qué cocinás hoy?
-        </h2>
-        <p className="sube">Tocá una foto y te llevamos a la tienda.</p>
-      </header>
-      <div className={s.mesada} data-recorta>
-        <div className={s.fotos}>
-          {TIRAS.map((t, k) => (
-            <div
-              key={t.categoria}
-              className={s.foto}
-              data-foto={t.quieta ? "" : t.categoria}
-              data-recorta
-              style={{ "--k": k, "--x": t.x, "--y": t.y, "--ancho": t.ancho } as React.CSSProperties}
-            >
-              <Foto id={t.foto} alt="" sizes={`(max-width: 767px) 70vw, ${Math.min(t.ancho, 75)}vw`} anchos={ANCHOS} animada />
-            </div>
-          ))}
+    <section id="cocina" className={s.lugar} aria-labelledby="titulo-cocina">
+      <div className={s.cocina}>
+        <header className={s.cabeza}>
+          <h2 id="titulo-cocina" className="sube">
+            ¿Qué cocinás hoy?
+          </h2>
+          <p className="sube">Tocá una foto y te llevamos a la tienda.</p>
+        </header>
+        <div className={s.mesada} data-recorta>
+          <div className={s.fotos}>
+            {TIRAS.map((t, k) => (
+              <div
+                key={t.categoria}
+                className={s.foto}
+                data-foto={t.quieta ? "" : t.categoria}
+                data-recorta
+                style={{ "--k": k, "--x": t.x, "--y": t.y, "--ancho": t.ancho } as React.CSSProperties}
+              >
+                <Foto id={t.foto} alt="" sizes={`(max-width: 767px) 70vw, ${Math.min(t.ancho, 75)}vw`} anchos={ANCHOS} animada />
+              </div>
+            ))}
+          </div>
+          <FotosVivas className={s.vivas} />
+          <ul className={s.tiras}>
+            {TIRAS.map((t, k) => (
+              <li key={t.categoria} className={s.tira} style={{ "--k": k } as React.CSSProperties}>
+                <a href={enlaceTienda({ categoria: t.categoria })}>
+                  <strong>{t.nombre}</strong>
+                  <span>{t.detalle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <FotosVivas className={s.vivas} />
-        <ul className={s.tiras}>
-          {TIRAS.map((t, k) => (
-            <li key={t.categoria} className={s.tira} style={{ "--k": k } as React.CSSProperties}>
-              <a href={enlaceTienda({ categoria: t.categoria })}>
-                <strong>{t.nombre}</strong>
-                <span>{t.detalle}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

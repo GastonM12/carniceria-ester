@@ -26,11 +26,11 @@ export const viewport: Viewport = {
 };
 
 /**
- * Corre antes de pintar: prende el movimiento salvo que la persona o su aparato pidan una página quieta.
+ * Corre antes de pintar: prende el movimiento, salvo que la persona ya haya elegido dejar la página quieta.
  * Si a los 9 segundos el resto del código no llegó, la deja quieta para que se pueda leer igual.
  */
 const ARRANQUE = `(function(d,m){try{m=localStorage.getItem("movimiento")}catch(e){}
-if(m?m==="si":matchMedia("(prefers-reduced-motion: no-preference)").matches){d.setAttribute("data-anim","");
+if(m!=="no"){d.setAttribute("data-anim","");
 setTimeout(function(){if(!d.hasAttribute("data-lista")){d.removeAttribute("data-anim");d.setAttribute("data-quieta","")}},9000)}})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

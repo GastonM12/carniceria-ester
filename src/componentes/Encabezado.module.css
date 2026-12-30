@@ -22,28 +22,6 @@
   outline-color: var(--brasa);
 }
 
-.enlaces {
-  position: absolute;
-  right: var(--margen);
-  top: clamp(1.1rem, 2.1vw, 2rem);
-  display: flex;
-  gap: clamp(1.5rem, 2.6vw, 2.75rem);
-}
-
-.enlaces a {
-  padding-block: 0.6rem;
-  font-weight: 600;
-  text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.4rem) / 0 2px no-repeat;
-  transition: background-size 350ms var(--salida);
-}
-
-@media (hover: hover) {
-  .enlaces a:hover {
-    background-size: 100% 2px;
-  }
-}
-
 .comprar {
   position: fixed;
   right: var(--margen);
@@ -62,13 +40,6 @@
   transition:
     transform 300ms ease-in,
     visibility 0s 300ms;
-}
-
-/* Con poco ancho, los enlaces quedarían encima del sol. */
-@media (max-width: 1099px) {
-  .enlaces {
-    display: none;
-  }
 }
 
 /* En el celular el botón va abajo, cerca del pulgar, y así no tapa los títulos. */

@@ -26,6 +26,8 @@
   --minimo: 32rem;
   --escena: max(var(--alto), var(--minimo));
   --escena-max: max(var(--alto-max), var(--minimo));
+  /* Cuánto se baja con la cocina quieta atrás, mientras la cámara del inicio se mete en la imagen. */
+  --espera: 82vh;
 }
 
 /* El celular acostado */
@@ -37,6 +39,7 @@
 
 @supports (height: 100svh) {
   :root {
+    --espera: 82svh;
     --alto: 100svh;
     --alto-max: 100lvh;
   }
